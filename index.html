@@ -846,7 +846,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="image" href="assets/hero-loop-poster.jpg" fetchpriority="high" />
+  <!-- Julhero: aterstall till <link rel="preload" as="image" href="assets/hero-loop-poster.jpg" fetchpriority="high" /> efter jul -->
+  <link rel="preload" as="image" href="assets/hero-jul-dator.webp" type="image/webp" media="(min-width: 761px) and (min-aspect-ratio: 1/1)" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/hero-jul-mobil.webp" type="image/webp" media="not all and (min-width: 761px) and (min-aspect-ratio: 1/1)" fetchpriority="high" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
 
   <style>
@@ -1134,6 +1136,21 @@
     @media (min-width: 761px) {
       .hero.hero-stillbild { background-size: contain; background-repeat: no-repeat;
         background-color: #4a5f22; }
+    }
+    /* Julhero (Emanuel 5/12 2026): bilden i stallet for filmen. Den skarpa bilden
+       borjar under gron banderoll + nav (--gf-h + 72px) sa rubriken i bilden
+       aldrig hamnar bakom naven. Dator: hela bilden syns (contain) och den
+       suddiga kopian fyller kanterna. Mobil: heron far exakt bildens hojd
+       (9:16 av bredden) sa ingenting beskars. Tas bort med resten av julheron. */
+    .hero.hero--jul { background-color: #5c0712; }
+    .hero--jul img.hero-video:not(.hero-video--bak) {
+      top: calc(var(--gf-h, 38px) + 72px); height: auto; bottom: 0;
+    }
+    @media (max-width: 760px) {
+      .hero.hero--jul { height: calc(var(--gf-h, 52px) + 72px + 177.78vw); min-height: 0; }
+      .hero--jul img.hero-video:not(.hero-video--bak) {
+        height: 177.78vw; bottom: auto; object-fit: cover; object-position: center top;
+      }
     }
     .hero-grad {
       position: absolute; inset: 0;
@@ -1806,13 +1823,21 @@
 <div id="pg-hem" class="pg on">
 
   <!-- Hero -->
-  <div class="hero" id="hero">
-    <video class="hero-video hero-video--bak" autoplay muted loop playsinline webkit-playsinline preload="metadata" aria-hidden="true" disablepictureinpicture>
-      <source src="assets/hero-loop.mp4" type="video/mp4" />
-    </video>
-    <video class="hero-video" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="assets/hero-loop-poster.jpg" disablepictureinpicture>
-      <source src="assets/hero-loop.mp4" type="video/mp4" />
-    </video>
+  <div class="hero hero--jul" id="hero">
+    <!-- JULHERO (Emanuel 5/12 2026): julbilden med tomtehanden i stallet for
+         hero-loop.mp4. Liggande bild pa dator, staende pa mobil och staende skarmar.
+         Filmen ligger kvar i assets/ (hero-loop.mp4 + hero-loop-poster.jpg).
+         ATERSTALL efter jul: byt de tva <picture> nedan mot de tva <video>-taggarna
+         fran commit 9facf67 (index.html rad 1810-1815) och preload-raden i <head>,
+         eller kor git revert pa julcommiten. CSS och JS for filmen ar orora. -->
+    <picture>
+      <source media="(min-width: 761px) and (min-aspect-ratio: 1/1)" srcset="assets/hero-jul-dator.webp" type="image/webp" width="1920" height="1080" />
+      <img class="hero-video hero-video--bak" src="assets/hero-jul-mobil.webp" width="1080" height="1920" alt="" aria-hidden="true" decoding="async" />
+    </picture>
+    <picture>
+      <source media="(min-width: 761px) and (min-aspect-ratio: 1/1)" srcset="assets/hero-jul-dator.webp" type="image/webp" width="1920" height="1080" />
+      <img class="hero-video" src="assets/hero-jul-mobil.webp" width="1080" height="1920" fetchpriority="high" decoding="async" data-i18n-alt="hero.julbild" alt="X-mas Edition 1–31 december, 199 kr: tomtens hand lägger ett pepparkakshjärta på en fluffig pannkaka med röda bär och grädde, med en cappuccino bredvid." />
+    </picture>
     <div class="hero-grad"></div>
     <div class="hero-content hero-content--video">
       <div class="hero-text">
@@ -2858,8 +2883,9 @@ ham.addEventListener('click', () => mob.classList.contains('open') ? closeMob() 
 // Bada startar samtidigt, men en flik som varit i bakgrunden eller en langsam
 // laddning kan gora att de glider isar, och da visar de tva olika scener.
 (() => {
-  const bak = document.querySelector('.hero-video--bak');
-  const fram = document.querySelector('.hero-video:not(.hero-video--bak)');
+  // Bara riktiga <video> (julbilden 5/12 2026 ar <img> med samma klasser).
+  const bak = document.querySelector('video.hero-video--bak');
+  const fram = document.querySelector('video.hero-video:not(.hero-video--bak)');
   if (!bak || !fram) return;
   const synka = () => { if (Math.abs(bak.currentTime - fram.currentTime) > 0.25) bak.currentTime = fram.currentTime; };
   fram.addEventListener('play', synka);
@@ -3024,6 +3050,7 @@ const T = {
     'foot.copy':'© Fluffy House Stockholm AB','foot.power':'Powered By Syns Nu',
     'hero.sub':'Japanska fluffy pancakes och äkta matcha, en upplevelse utan motstycke i Sverige.',
     'hero.h1':'Fluffy House, japanska fluffy pancakes och matcha i Stockholm',
+    'hero.julbild':'X-mas Edition 1–31 december, 199 kr: tomtens hand lägger ett pepparkakshjärta på en fluffig pannkaka med röda bär och grädde, med en cappuccino bredvid.',
     'hero.find':'Hitta oss','btn.order':'Beställ online',
     'btn.back.rest':'← Alla restauranger','btn.directions':'Vägbeskrivning ↗',
     'btn.instagram':'Instagram ↗','btn.contact':'Kontakta oss',
@@ -3082,6 +3109,7 @@ const T = {
     'foot.copy':'© Fluffy House Stockholm AB','foot.power':'Powered By Syns Nu',
     'hero.sub':'Japanese fluffy pancakes and authentic matcha, an experience unlike any other in Sweden.',
     'hero.h1':'Fluffy House, Japanese fluffy pancakes and matcha in Stockholm',
+    'hero.julbild':'X-mas Edition 1–31 December, 199 SEK: Santa’s hand places a gingerbread heart on a fluffy pancake with red berries and cream, with a cappuccino on the side.',
     'hero.find':'Find us','btn.order':'Order online',
     'btn.back.rest':'← All restaurants','btn.directions':'Directions ↗',
     'btn.instagram':'Instagram ↗','btn.contact':'Contact us',
@@ -3139,6 +3167,7 @@ const T = {
     'foot.copy':'© Fluffy House Stockholm AB','foot.power':'Powered By Syns Nu',
     'hero.sub':'Japanske fluffy pandekager og ægte matcha, en oplevelse uden sidestykke i Sverige.',
     'hero.h1':'Fluffy House, japanske fluffy pandekager og matcha i Stockholm',
+    'hero.julbild':'X-mas Edition 1.–31. december, 199 kr: julemandens hånd lægger et honningkagehjerte på en fluffy pandekage med røde bær og flødeskum, med en cappuccino ved siden af.',
     'hero.find':'Find os','btn.order':'Bestil online',
     'btn.back.rest':'← Alle restauranter','btn.directions':'Rutevejledning ↗',
     'btn.instagram':'Instagram ↗','btn.contact':'Kontakt os',
@@ -3196,6 +3225,7 @@ const T = {
     'foot.copy':'© Fluffy House Stockholm AB','foot.power':'Powered By Syns Nu',
     'hero.sub':'Japanske fluffy pannekaker og ekte matcha, en opplevelse uten sidestykke i Sverige.',
     'hero.h1':'Fluffy House, japanske fluffy pannekaker og matcha i Stockholm',
+    'hero.julbild':'X-mas Edition 1.–31. desember, 199 kr: julenissens hånd legger et pepperkakehjerte på en fluffy pannekake med røde bær og krem, med en cappuccino ved siden av.',
     'hero.find':'Finn oss','btn.order':'Bestill online',
     'btn.back.rest':'← Alle restauranter','btn.directions':'Veibeskrivelse ↗',
     'btn.instagram':'Instagram ↗','btn.contact':'Kontakt oss',
@@ -3251,6 +3281,10 @@ function applyLang(lang) {
   document.querySelectorAll('[data-i18n-ph]').forEach(el => {
     const v = t[el.getAttribute('data-i18n-ph')];
     if (v !== undefined) el.placeholder = v;
+  });
+  document.querySelectorAll('[data-i18n-alt]').forEach(el => {
+    const v = t[el.getAttribute('data-i18n-alt')];
+    if (v !== undefined) el.alt = v;
   });
   localStorage.setItem('fh-lang', lang);
 }
