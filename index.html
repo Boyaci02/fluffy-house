@@ -847,8 +847,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Julhero: aterstall till <link rel="preload" as="image" href="assets/hero-loop-poster.jpg" fetchpriority="high" /> efter jul -->
-  <link rel="preload" as="image" href="assets/hero-jul-dator.webp" type="image/webp" media="(min-width: 761px) and (min-aspect-ratio: 1/1)" fetchpriority="high" />
-  <link rel="preload" as="image" href="assets/hero-jul-mobil.webp" type="image/webp" media="not all and (min-width: 761px) and (min-aspect-ratio: 1/1)" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/hero-jul-dator-v2.webp" type="image/webp" media="(min-width: 761px) and (min-aspect-ratio: 1/1)" fetchpriority="high" />
+  <link rel="preload" as="image" href="assets/hero-jul-mobil-v2.webp" type="image/webp" media="not all and (min-width: 761px) and (min-aspect-ratio: 1/1)" fetchpriority="high" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
 
   <style>
@@ -924,18 +924,18 @@
     #nav {
       position: fixed; top: var(--bar-h); left: 0; right: 0; z-index: 100;
       height: 72px;
-      transition: background 0.4s ease, box-shadow 0.4s ease, backdrop-filter 0.4s ease;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
     }
+    /* Emanuel 5/12 2026: helt genomskinlig over heron, vit nar man skrollar. */
     #nav.solid {
-      background: rgba(250,248,244,0.96);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 1px 0 var(--c-border);
+      background: #fff;
+      box-shadow: 0 1px 0 var(--c-border), 0 4px 16px rgba(0,0,0,0.05);
     }
+    @media (prefers-reduced-motion: reduce) { #nav { transition: none; } }
     #nav.hero-mode { background: transparent; box-shadow: none; }
     .nav-wrap {
-      max-width: 1440px; margin: 0 auto;
-      padding: 0 2.5rem;
+      /* Hela bredden, logga och meny ut mot hornen (Emanuel 5/12 2026). */
+      padding: 0 2rem;
       height: 72px;
       display: grid; grid-template-columns: 1fr auto 1fr;
       align-items: center; gap: 1rem;
@@ -1137,19 +1137,25 @@
       .hero.hero-stillbild { background-size: contain; background-repeat: no-repeat;
         background-color: #4a5f22; }
     }
-    /* Julhero (Emanuel 5/12 2026): bilden i stallet for filmen. Den skarpa bilden
-       borjar under gron banderoll + nav (--gf-h + 72px) sa rubriken i bilden
-       aldrig hamnar bakom naven. Dator: hela bilden syns (contain) och den
-       suddiga kopian fyller kanterna. Mobil: heron far exakt bildens hojd
-       (9:16 av bredden) sa ingenting beskars. Tas bort med resten av julheron. */
-    .hero.hero--jul { background-color: #5c0712; }
-    .hero--jul img.hero-video:not(.hero-video--bak) {
-      top: calc(var(--gf-h, 38px) + 72px); height: auto; bottom: 0;
+    /* Julhero (Emanuel 5/12 2026): bilden i stallet for filmen. Bilderna har en
+       forlangd ovankant (dator: utfylld bakgrund + tomtearm, mobil: bakgrundsfargen
+       utdragen) sa de gar upp under den genomskinliga naven medan rubriken i
+       bilden hamnar under naven. Bilden fyller alltid heron (cover, botten-
+       justerad, ingen suddig kopia). Dator: heron ar minst sa hog att rubriken
+       (246 av 1256 px fran toppen) hamnar 20px under naven: 52.6vw + nav + 20px.
+       Mobil/staende: heron = nav + bildens 9:16-del, forlangningen (400 av
+       2320 px = 37.04vw) ligger bakom naven. Tas bort med resten av julheron. */
+    .hero.hero--jul { background-color: #5c0712;
+      height: max(100svh, calc(var(--gf-h, 38px) + 92px + 52.6vw)); }
+    .hero--jul img.hero-video--bak { display: none; }
+    .hero.hero--jul img.hero-video:not(.hero-video--bak) {
+      top: 0; bottom: 0; height: 100%; object-fit: cover; object-position: 25% 100%;
     }
-    @media (max-width: 760px) {
+    @media (max-width: 760px), (max-aspect-ratio: 1/1) {
       .hero.hero--jul { height: calc(var(--gf-h, 52px) + 72px + 177.78vw); min-height: 0; }
-      .hero--jul img.hero-video:not(.hero-video--bak) {
-        height: 177.78vw; bottom: auto; object-fit: cover; object-position: center top;
+      .hero.hero--jul img.hero-video:not(.hero-video--bak) {
+        top: calc(var(--gf-h, 52px) + 72px - 37.04vw); height: 214.81vw; bottom: auto;
+        object-position: center top;
       }
     }
     .hero-grad {
@@ -1534,7 +1540,11 @@
     @media (max-width: 768px) {
       .nav-group { display: none; }
       .hamburger { display: flex; }
-      .nav-wrap { grid-template-columns: 1fr auto; }
+      .nav-wrap { grid-template-columns: 1fr auto;
+        padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+      /* Strecken har 11px luft i knappen; dra ut den sa strecken hamnar nara
+         kanten men tapytan ar kvar 44px. */
+      .hamburger { margin-right: -8px; }
       .nav-logo { justify-content: flex-start; }
       .hero-content { padding: 0 2rem 4rem; flex-direction: column; align-items: flex-start; }
       .hero-aside { align-items: flex-start; }
@@ -1831,12 +1841,12 @@
          fran commit 9facf67 (index.html rad 1810-1815) och preload-raden i <head>,
          eller kor git revert pa julcommiten. CSS och JS for filmen ar orora. -->
     <picture>
-      <source media="(min-width: 761px) and (min-aspect-ratio: 1/1)" srcset="assets/hero-jul-dator.webp" type="image/webp" width="1920" height="1080" />
-      <img class="hero-video hero-video--bak" src="assets/hero-jul-mobil.webp" width="1080" height="1920" alt="" aria-hidden="true" decoding="async" />
+      <source media="(min-width: 761px) and (min-aspect-ratio: 1/1)" srcset="assets/hero-jul-dator-v2.webp" type="image/webp" width="1920" height="1256" />
+      <img class="hero-video hero-video--bak" src="assets/hero-jul-mobil-v2.webp" width="1080" height="2320" alt="" aria-hidden="true" decoding="async" />
     </picture>
     <picture>
-      <source media="(min-width: 761px) and (min-aspect-ratio: 1/1)" srcset="assets/hero-jul-dator.webp" type="image/webp" width="1920" height="1080" />
-      <img class="hero-video" src="assets/hero-jul-mobil.webp" width="1080" height="1920" fetchpriority="high" decoding="async" data-i18n-alt="hero.julbild" alt="X-mas Edition 1–31 december, 199 kr: tomtens hand lägger ett pepparkakshjärta på en fluffig pannkaka med röda bär och grädde, med en cappuccino bredvid." />
+      <source media="(min-width: 761px) and (min-aspect-ratio: 1/1)" srcset="assets/hero-jul-dator-v2.webp" type="image/webp" width="1920" height="1256" />
+      <img class="hero-video" src="assets/hero-jul-mobil-v2.webp" width="1080" height="2320" fetchpriority="high" decoding="async" data-i18n-alt="hero.julbild" alt="X-mas Edition 1–31 december, 199 kr: tomtens hand lägger ett pepparkakshjärta på en fluffig pannkaka med röda bär och grädde, med en cappuccino bredvid." />
     </picture>
     <div class="hero-grad"></div>
     <div class="hero-content hero-content--video">
@@ -2931,7 +2941,7 @@ window.addEventListener('scroll', () => {
 nav.classList.add('hero-mode');
 // Video-heron bar egen text hogst upp. Pa mobil far naven en egen bakgrund sa
 // den inte lagger sig genomskinlig ovanpa skyltens rubrik.
-if (document.querySelector('.hero-content--video')) nav.classList.add('over-video');
+if (document.querySelector('.hero-content--video') && !document.querySelector('.hero--jul')) nav.classList.add('over-video');
 
 // ─── Footer injection ─────────────────────────────────────
 const footTpl = document.getElementById('foot-tpl');
