@@ -2905,7 +2905,7 @@ ham.addEventListener('click', () => mob.classList.contains('open') ? closeMob() 
 // Bada startar samtidigt, men en flik som varit i bakgrunden eller en langsam
 // laddning kan gora att de glider isar, och da visar de tva olika scener.
 (() => {
-  // Bara riktiga <video> (julbilden 5/12 2026 ar <img> med samma klasser).
+  // Bara riktiga <video> (julbilden 5/12 2026 ar en img-tagg med samma klasser).
   const bak = document.querySelector('video.hero-video--bak');
   const fram = document.querySelector('video.hero-video:not(.hero-video--bak)');
   if (!bak || !fram) return;
